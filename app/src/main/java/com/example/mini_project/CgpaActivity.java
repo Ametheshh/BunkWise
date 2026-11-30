@@ -16,6 +16,9 @@ import java.util.Locale;
 
 public class CgpaActivity extends BaseActivity {
 
+    private static final String STATE_CREDITS = "row_credits";
+    private static final String STATE_GRADES = "row_grades";
+
     private DBHelper db;
     private LinearLayout rows, semContainer;
     private TextView tvCgpa, tvCredits, tvSgpa, tvPlan;
@@ -48,13 +51,42 @@ public class CgpaActivity extends BaseActivity {
         findViewById(R.id.btnSave).setOnClickListener(v -> saveSemester());
         findViewById(R.id.btnPlan).setOnClickListener(v -> plan());
 
-        for (int i = 0; i < 3; i++) addRow();
+        // Rows are added in code and share view IDs, so Android cannot restore them itself (rotation, dark mode)
+        rows.setSaveFromParentEnabled(false);
+        String[] keptCredits = savedInstanceState == null ? null : savedInstanceState.getStringArray(STATE_CREDITS);
+        String[] keptGrades = savedInstanceState == null ? null : savedInstanceState.getStringArray(STATE_GRADES);
+        if (keptCredits != null && keptGrades != null && keptCredits.length == keptGrades.length) {
+            for (int i = 0; i < keptCredits.length; i++) addRow(keptCredits[i], keptGrades[i]);
+        } else {
+            for (int i = 0; i < 3; i++) addRow();
+        }
         refresh();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (rows == null) return;
+        int n = rows.getChildCount();
+        String[] credits = new String[n], grades = new String[n];
+        for (int i = 0; i < n; i++) {
+            View row = rows.getChildAt(i);
+            credits[i] = ((EditText) row.findViewById(R.id.etCredits)).getText().toString();
+            grades[i] = ((EditText) row.findViewById(R.id.etGrade)).getText().toString();
+        }
+        outState.putStringArray(STATE_CREDITS, credits);
+        outState.putStringArray(STATE_GRADES, grades);
     }
 
     // ------------------------------------------------------------ SGPA rows
     private void addRow() {
+        addRow(null, null);
+    }
+
+    private void addRow(String credits, String grade) {
         final View row = LayoutInflater.from(this).inflate(R.layout.item_grade_row, rows, false);
+        if (credits != null) ((EditText) row.findViewById(R.id.etCredits)).setText(credits);
+        if (grade != null) ((EditText) row.findViewById(R.id.etGrade)).setText(grade);
         row.findViewById(R.id.btnRemove).setOnClickListener(v -> rows.removeView(row));
         rows.addView(row);
     }

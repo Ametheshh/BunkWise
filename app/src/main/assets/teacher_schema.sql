@@ -2,7 +2,8 @@ CREATE TABLE IF NOT EXISTS teachers (id INTEGER PRIMARY KEY, name TEXT NOT NULL,
 CREATE TABLE IF NOT EXISTS teacher_subjects (teacher_id INTEGER NOT NULL REFERENCES teachers(id), subject_id INTEGER NOT NULL REFERENCES subjects(id), PRIMARY KEY (teacher_id, subject_id));
 CREATE TABLE IF NOT EXISTS marks (student_id INTEGER NOT NULL, subject_id INTEGER NOT NULL, assessment TEXT NOT NULL CHECK (assessment IN ('IA1','IA2','Assignment','Lab','Semester End')), score INTEGER NOT NULL CHECK (score >= 0), maximum INTEGER NOT NULL CHECK (maximum > 0 AND score <= maximum), PRIMARY KEY(student_id,subject_id,assessment), FOREIGN KEY(student_id,subject_id) REFERENCES enrollments(student_id,subject_id));
 CREATE TABLE IF NOT EXISTS audit_log (id INTEGER PRIMARY KEY, teacher_id INTEGER NOT NULL REFERENCES teachers(id), student_id INTEGER NOT NULL, subject_id INTEGER NOT NULL, action TEXT NOT NULL, record_key TEXT NOT NULL, before_value TEXT, after_value TEXT NOT NULL, changed_at INTEGER NOT NULL, FOREIGN KEY(student_id,subject_id) REFERENCES enrollments(student_id,subject_id));
-INSERT OR IGNORE INTO app_settings VALUES ('term_start','2026-08-03'),('term_end','2026-11-30');
+INSERT OR IGNORE INTO app_settings VALUES ('term_start','2026-08-03'),('term_end','2026-12-31');
+UPDATE app_settings SET value = '2026-12-31' WHERE key = 'term_end' AND value = '2026-11-30';
 INSERT OR IGNORE INTO teachers (id,name,email,pw_salt,pw_hash) VALUES (1,'Demo Teacher 1','teacher1@nmamit.in','BwJZOVS6NfnPGPxnBcHmjQ==','S9HKPZ/P0+9/TgyuTRh6oTznhBbgVwA5Hrvv9WK3SQ0=');
 INSERT OR IGNORE INTO teacher_subjects VALUES (1,1),(1,2);
 INSERT OR IGNORE INTO teachers (id,name,email,pw_salt,pw_hash) VALUES (2,'Demo Teacher 2','teacher2@nmamit.in','gBesjguQhX5kNZGGv96fCw==','4/+GKtO/mLipyFXPwdiWTo8cOi3zAAOrAXwOHFGGOuU=');
