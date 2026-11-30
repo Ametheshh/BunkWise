@@ -6,6 +6,8 @@ import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
 import android.widget.LinearLayout;
 
+import androidx.activity.OnBackPressedCallback;
+
 import java.text.DateFormat;
 import java.util.Date;
 
@@ -17,10 +19,25 @@ public final class AdminActivity extends BaseActivity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         if (!sessionOk) return;
+        // The audit log is swapped inside this activity, so Back returns to the dashboard instead of closing it
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() {
+                if (backTarget != null) {
+                    backTarget.run();
+                } else {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                }
+            }
+        });
         showDashboard();
     }
 
+    /** Where system Back goes from the current sub-screen; null on the dashboard. */
+    private Runnable backTarget;
+
     private void showDashboard() {
+        backTarget = null;
         LinearLayout body = SchoolScreen.open(this, "System administration");
         SchoolScreen.button(body, "View audit log", this::showAudit);
         SchoolScreen.button(body, "Change password",
@@ -52,6 +69,7 @@ public final class AdminActivity extends BaseActivity {
     }
 
     private void showAudit() {
+        backTarget = this::showDashboard;
         LinearLayout body = SchoolScreen.open(this, "Recent teacher changes");
         SchoolScreen.button(body, "Back to dashboard", this::showDashboard);
         DateFormat dateFormat = DateFormat.getDateTimeInstance();

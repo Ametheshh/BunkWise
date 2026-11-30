@@ -62,6 +62,22 @@ public class VaultActivity extends BaseActivity {
 
         findViewById(R.id.btnAddDoc).setOnClickListener(v -> picker.launch(new String[]{"*/*"}));
         refresh();
+
+        // The "save as" screen may come back to a recreated activity: find the document it was for
+        int pendingId = savedInstanceState == null ? -1 : savedInstanceState.getInt(STATE_PENDING_EXPORT, -1);
+        if (pendingId >= 0) {
+            try {
+                for (VaultDoc d : db.getDocuments()) if (d.id == pendingId) pendingExport = d;
+            } catch (Exception ignored) { }
+        }
+    }
+
+    private static final String STATE_PENDING_EXPORT = "pending_export";
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (pendingExport != null) outState.putInt(STATE_PENDING_EXPORT, pendingExport.id);
     }
 
     private File vaultDir() {

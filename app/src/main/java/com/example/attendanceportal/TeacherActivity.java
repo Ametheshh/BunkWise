@@ -13,6 +13,8 @@ import android.widget.Spinner;
 import android.widget.Toast;
 import android.widget.TextView;
 
+import androidx.activity.OnBackPressedCallback;
+
 import com.google.android.material.button.MaterialButton;
 
 import java.time.LocalDate;
@@ -32,10 +34,25 @@ public final class TeacherActivity extends BaseActivity {
         super.onCreate(state);
         if (!sessionOk) return;
         repo = new TeacherRepo(this);
+        // Sub-screens are swapped inside this activity, so Back returns to the dashboard instead of closing it
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() {
+                if (backTarget != null) {
+                    backTarget.run();
+                } else {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                }
+            }
+        });
         showHome();
     }
 
+    /** Where system Back goes from the current sub-screen; null on the dashboard. */
+    private Runnable backTarget;
+
     private void showHome() {
+        backTarget = null;
         LinearLayout body = SchoolScreen.open(this, "Teacher dashboard");
         Models.Student profile = new AttendanceRepo(this).getTeacherProfile();
         if (profile == null) {
@@ -57,6 +74,7 @@ public final class TeacherActivity extends BaseActivity {
     }
 
     private void showAttendance(TeacherRepo.Choice subject) {
+        backTarget = this::showHome;
         LinearLayout body = SchoolScreen.open(this, "Attendance");
         SchoolScreen.text(body, subject.label);
         SchoolScreen.button(body, "Back to dashboard", this::showHome);
@@ -136,6 +154,7 @@ public final class TeacherActivity extends BaseActivity {
     }
 
     private void showMarks(TeacherRepo.Choice subject) {
+        backTarget = this::showHome;
         LinearLayout body = SchoolScreen.open(this, "Enter marks");
         SchoolScreen.text(body, subject.label);
         SchoolScreen.button(body, "Back to dashboard", this::showHome);
@@ -202,6 +221,7 @@ public final class TeacherActivity extends BaseActivity {
     }
 
     private void showAudit() {
+        backTarget = this::showHome;
         LinearLayout body = SchoolScreen.open(this, "Recent changes");
         SchoolScreen.button(body, "Back to dashboard", this::showHome);
         List<String> changes = repo.recentChanges();

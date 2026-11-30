@@ -72,8 +72,48 @@ public class ManualEntryActivity extends AppCompatActivity {
         findViewById(R.id.btnSave).setOnClickListener(v -> save());
         findViewById(R.id.btnDeleteAll).setOnClickListener(v -> confirmDelete());
 
-        if (savedInstanceState == null) loadSaved();
+        // Rows are added in code and share view IDs, so Android cannot restore them itself (rotation, dark mode)
+        rows.setSaveFromParentEnabled(false);
+        if (savedInstanceState == null) {
+            loadSaved();
+        } else {
+            restoreRows(savedInstanceState);
+        }
         if (rows.getChildCount() == 0) addRow(null);
+    }
+
+    private static final String STATE_NAMES = "row_names", STATE_HELD = "row_held",
+            STATE_ATTENDED = "row_attended", STATE_PRACTICAL = "row_practical", STATE_CAN_DELETE = "can_delete";
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        int n = rows.getChildCount();
+        String[] names = new String[n], held = new String[n], attended = new String[n];
+        boolean[] practical = new boolean[n];
+        for (int i = 0; i < n; i++) {
+            View row = rows.getChildAt(i);
+            names[i] = ((EditText) row.findViewById(R.id.etSubName)).getText().toString();
+            held[i] = ((EditText) row.findViewById(R.id.etConducted)).getText().toString();
+            attended[i] = ((EditText) row.findViewById(R.id.etAttended)).getText().toString();
+            practical[i] = ((CheckBox) row.findViewById(R.id.cbPractical)).isChecked();
+        }
+        outState.putStringArray(STATE_NAMES, names);
+        outState.putStringArray(STATE_HELD, held);
+        outState.putStringArray(STATE_ATTENDED, attended);
+        outState.putBooleanArray(STATE_PRACTICAL, practical);
+        outState.putBoolean(STATE_CAN_DELETE, findViewById(R.id.btnDeleteAll).getVisibility() == View.VISIBLE);
+    }
+
+    private void restoreRows(Bundle state) {
+        String[] names = state.getStringArray(STATE_NAMES);
+        String[] held = state.getStringArray(STATE_HELD);
+        String[] attended = state.getStringArray(STATE_ATTENDED);
+        boolean[] practical = state.getBooleanArray(STATE_PRACTICAL);
+        if (names != null && held != null && attended != null && practical != null) {
+            for (int i = 0; i < names.length; i++) addRow(names[i], held[i], attended[i], practical[i]);
+        }
+        if (state.getBoolean(STATE_CAN_DELETE)) findViewById(R.id.btnDeleteAll).setVisibility(View.VISIBLE);
     }
 
     private void loadSaved() {
@@ -86,13 +126,16 @@ public class ManualEntryActivity extends AppCompatActivity {
     }
 
     private View addRow(RealAttendance.Entry e) {
+        if (e == null) return addRow(null, null, null, false);
+        return addRow(e.name, String.valueOf(e.conducted), String.valueOf(e.attended), e.practical);
+    }
+
+    private View addRow(String name, String held, String attended, boolean practical) {
         View row = LayoutInflater.from(this).inflate(R.layout.item_manual_subject, rows, false);
-        if (e != null) {
-            ((EditText) row.findViewById(R.id.etSubName)).setText(e.name);
-            ((EditText) row.findViewById(R.id.etConducted)).setText(String.valueOf(e.conducted));
-            ((EditText) row.findViewById(R.id.etAttended)).setText(String.valueOf(e.attended));
-            ((CheckBox) row.findViewById(R.id.cbPractical)).setChecked(e.practical);
-        }
+        if (name != null) ((EditText) row.findViewById(R.id.etSubName)).setText(name);
+        if (held != null) ((EditText) row.findViewById(R.id.etConducted)).setText(held);
+        if (attended != null) ((EditText) row.findViewById(R.id.etAttended)).setText(attended);
+        ((CheckBox) row.findViewById(R.id.cbPractical)).setChecked(practical);
         row.findViewById(R.id.btnRemove).setOnClickListener(v -> rows.removeView(row));
         clearErrorOnEdit(row.findViewById(R.id.tilConducted));
         clearErrorOnEdit(row.findViewById(R.id.tilAttended));
