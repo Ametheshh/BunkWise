@@ -8,7 +8,6 @@ import android.os.Bundle;
 import android.provider.OpenableColumns;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.view.WindowManager;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -52,8 +51,6 @@ public class VaultActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (!sessionOk) return;       // no active login: BaseActivity already sent the user to the login screen
-        getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE,
-                             WindowManager.LayoutParams.FLAG_SECURE);
         setContentView(R.layout.activity_vault);
 
         db = new DBHelper(this);
@@ -176,9 +173,6 @@ public class VaultActivity extends BaseActivity {
                     .setView(iv)
                     .setPositiveButton("Close", null)
                     .create();
-            // Dialogs are separate windows, so they need FLAG_SECURE too
-            dlg.getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE,
-                                     WindowManager.LayoutParams.FLAG_SECURE);
             dlg.show();
         } catch (Exception e) {
             Toast.makeText(this, "Cannot open: " + e.getMessage(), Toast.LENGTH_LONG).show();

@@ -5,7 +5,6 @@ import com.example.mini_project.R;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Patterns;
-import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.EditText;
 import android.view.View;
@@ -42,7 +41,6 @@ public class LoginActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
         setContentView(R.layout.activity_attendance_login);
 
         tilEmail = findViewById(R.id.tilEmail);

@@ -3,7 +3,6 @@ package com.example.mini_project;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -31,8 +30,6 @@ public class CgpaActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (!sessionOk) return;       // no active login: BaseActivity already sent the user to the login screen
-        getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE,
-                             WindowManager.LayoutParams.FLAG_SECURE);
         setContentView(R.layout.activity_cgpa);
 
         db = new DBHelper(this);
